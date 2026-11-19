@@ -481,41 +481,93 @@ init();
 </script>
 <script>
 (function() {
-  const endDate = new Date("2026-11-29T23:59:59").getTime();
+  function getTimerData() {
+    var d = (window.S && window.S.timerDate) || localStorage.getItem("izilino_t_date") || "2026-11-29T23:59";
+    var t = (window.S && window.S.timerText) || localStorage.getItem("izilino_t_text") || "⏳ Fin de l'offre dans :";
+    return { date: d, text: t };
+  }
+
+  function injectAdminFields() {
+    var ed = document.getElementById("ed");
+    if (!ed || document.getElementById("izilino-admin-timer")) return;
+
+    var inputs = ed.querySelectorAll("input[type='text']");
+    var bannerInput = null;
+    for (var i = 0; i < inputs.length; i++) {
+      if (inputs[i].value && inputs[i].value.indexOf("06 03 52 15 80") !== -1) {
+        bannerInput = inputs[i].parentElement;
+        break;
+      }
+    }
+    if (!bannerInput && inputs.length > 2) bannerInput = inputs[2].parentElement;
+    if (!bannerInput) return;
+
+    var data = getTimerData();
+    var wrap = document.createElement("div");
+    wrap.id = "izilino-admin-timer";
+    wrap.style.cssText = "margin-top:12px; padding:10px; border:1px solid #d4af37; border-radius:8px; background:#faf8f5;";
+    wrap.innerHTML =
+      '<div style="font-weight:bold; margin-bottom:8px; color:#111;">Compteur promo (Bandeau)</div>' +
+      '<label style="display:block; margin-bottom:8px; font-size:13px;">Texte du compteur' +
+      '<input id="iz-t-text" type="text" value="' + data.text.replace(/"/g, '&quot;') + '" style="width:100%; margin-top:4px; padding:8px; border:1px solid #ccc; border-radius:6px;">' +
+      '</label>' +
+      '<label style="display:block; font-size:13px;">Date et heure de fin' +
+      '<input id="iz-t-date" type="datetime-local" value="' + data.date.slice(0, 16) + '" style="width:100%; margin-top:4px; padding:8px; border:1px solid #ccc; border-radius:6px;">' +
+      '</label>';
+
+    bannerInput.insertAdjacentElement("afterend", wrap);
+
+    var tEl = document.getElementById("iz-t-text");
+    var dEl = document.getElementById("iz-t-date");
+
+    function syncData() {
+      if (window.S) {
+        window.S.timerText = tEl.value;
+        window.S.timerDate = dEl.value;
+      }
+      localStorage.setItem("izilino_t_text", tEl.value);
+      localStorage.setItem("izilino_t_date", dEl.value);
+    }
+
+    tEl.addEventListener("input", syncData);
+    dEl.addEventListener("change", syncData);
+    syncData();
+  }
 
   function updateCountdown() {
-    const now = new Date().getTime();
-    const diff = endDate - now;
-    
-    const header = document.querySelector('header');
-    const headerPrev = header ? header.previousElementSibling : null;
-    const isBannerActive = headerPrev && headerPrev.offsetHeight > 5 && getComputedStyle(headerPrev).visibility !== 'hidden';
-    
-    let timerEl = document.getElementById("izilino-timer");
+    injectAdminFields();
+    var data = getTimerData();
+    var endDate = new Date(data.date).getTime();
+    var now = new Date().getTime();
+    var diff = endDate - now;
 
-    if (!header || !isBannerActive || diff <= 0) {
+    var header = document.querySelector("header");
+    var headerPrev = header ? header.previousElementSibling : null;
+    var isBannerActive = headerPrev && headerPrev.offsetHeight > 5 && getComputedStyle(headerPrev).display !== "none";
+    var timerEl = document.getElementById("izilino-timer");
+
+    if (!header || !isBannerActive || isNaN(endDate) || diff <= 0) {
       if (timerEl) timerEl.remove();
       return;
     }
 
-    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const s = Math.floor((diff % (1000 * 60)) / 1000);
+    var d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    var h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    var m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    var s = Math.floor((diff % (1000 * 60)) / 1000);
 
     if (!timerEl) {
       timerEl = document.createElement("div");
       timerEl.id = "izilino-timer";
-      timerEl.style.cssText = "background:#0d0d0d; color:#d4af37; text-align:center; padding:6px 10px; font-size:13px; font-weight:bold; letter-spacing:0.5px; border-bottom:1px solid #d4af37; white-space:nowrap; width:100%;";
-      header.insertAdjacentElement('beforebegin', timerEl);
+      timerEl.style.cssText = "background:#0d0d0d; color:#d4af37; text-align:center; padding:6px 10px; font-size:13px; font-weight:bold; letter-spacing:0.5px;";
+      header.insertAdjacentElement("beforebegin", timerEl);
     }
-    timerEl.textContent = `⏳ Fin de l'offre dans : ${d}j ${h}h ${m}m ${s}s`;
+    timerEl.textContent = data.text + " " + d + "j " + h + "h " + m + "m " + s + "s";
   }
 
   setInterval(updateCountdown, 1000);
   updateCountdown();
 })();
-
 </script>
 </body>
 </html>
