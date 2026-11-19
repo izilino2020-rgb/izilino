@@ -608,35 +608,77 @@ init();
   updateCountdown();
 })();
 </script>
-  <script>
+<script>
 (function () {
-  function makeHeroMarquee() {
-    var hsl = document.querySelector(".heroart .hsl");
-    if (!hsl || hsl.dataset.marqueeReady === "1") return;
+  function initIzilMarquee() {
+    var box = document.querySelector(".heroart");
+    if (!box) return;
 
-    var imgs = Array.from(hsl.querySelectorAll("img"));
-    if (imgs.length === 0) return;
+    var srcs = [];
+    try {
+      var saved = JSON.parse(localStorage.getItem("shop-state") || "{}");
+      if (saved && saved.hero && Array.isArray(saved.hero.imgs)) {
+        srcs = saved.hero.imgs.filter(Boolean);
+      }
+    } catch (e) {}
 
-    hsl.dataset.marqueeReady = "1";
+    if (srcs.length === 0) {
+      try {
+        var stateEl = document.getElementById("state");
+        var initial = JSON.parse(stateEl ? stateEl.textContent : "{}");
+        if (initial && initial.hero && Array.isArray(initial.hero.imgs)) {
+          srcs = initial.hero.imgs.filter(Boolean);
+        }
+      } catch (e) {}
+    }
+
+    if (srcs.length === 0) {
+      box.querySelectorAll("img").forEach(function (img) {
+        if (img.src) srcs.push(img.src);
+      });
+    }
+
+    if (srcs.length === 0) return;
+
+    box.style.animation = "none";
+    box.style.transform = "none";
+    box.style.overflow = "hidden";
+    box.style.display = "flex";
+    box.style.alignItems = "center";
+    box.style.background = "#161616";
+    box.style.border = "2px solid #b8934a";
+    box.style.borderRadius = "20px";
+    box.style.direction = "ltr";
+
+    var key = srcs.join("|");
+    if (box.dataset.marqueeKey === key && box.querySelector(".izil-img-marquee")) return;
+    box.dataset.marqueeKey = key;
 
     var track = document.createElement("div");
     track.className = "izil-img-marquee";
+    track.style.cssText = "display:inline-flex;align-items:center;gap:14px;padding:12px;height:100%;width:max-content;animation:izilSlide 16s linear infinite;";
 
-    imgs.forEach(function (img) {
-      track.appendChild(img.cloneNode(true));
-    });
-    imgs.forEach(function (img) {
-      track.appendChild(img.cloneNode(true));
+    var list = srcs.concat(srcs);
+    if (srcs.length === 1) list = srcs.concat(srcs, srcs, srcs);
+
+    list.forEach(function (src) {
+      var im = document.createElement("img");
+      im.src = src;
+      im.style.cssText = "position:static!important;opacity:1!important;height:210px!important;width:auto!important;max-width:none!important;border-radius:14px;border:1.5px solid #b8934a;object-fit:cover;flex-shrink:0;animation:none!important;transform:none!important;";
+      track.appendChild(im);
     });
 
-    hsl.innerHTML = "";
-    hsl.appendChild(track);
+    box.innerHTML = "";
+    box.appendChild(track);
   }
 
-  var observer = new MutationObserver(makeHeroMarquee);
-  observer.observe(document.body, { childList: true, subtree: true });
-  setTimeout(makeHeroMarquee, 500);
+  var st = document.createElement("style");
+  st.textContent = "@keyframes izilSlide{0%{transform:translateX(0)}100%{transform:translateX(-50%)}} .heroart:hover .izil-img-marquee{animation-play-state:paused!important;}";
+  document.head.appendChild(st);
+
+  setInterval(initIzilMarquee, 400);
+  window.addEventListener("load", initIzilMarquee);
 })();
-  </script>
+</script>
 </body>
 </html>
