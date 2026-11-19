@@ -486,23 +486,29 @@ init();
   function updateCountdown() {
     const now = new Date().getTime();
     const diff = endDate - now;
-    const banner = document.querySelector('[class*="bandeau"], [class*="marquee"], [class*="banner"], header > div:first-child');
+    
+    const topBar = document.querySelector('.tkh, [class*="tkh"], body > div:first-of-type');
+    const isBannerVisible = topBar && topBar.offsetParent !== null && getComputedStyle(topBar).display !== 'none';
+    
+    let timerEl = document.getElementById("izilino-timer");
 
-    if (!banner || diff <= 0) return;
+    if (!isBannerVisible || diff <= 0) {
+      if (timerEl) timerEl.remove();
+      return;
+    }
 
     const d = Math.floor(diff / (1000 * 60 * 60 * 24));
     const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     const s = Math.floor((diff % (1000 * 60)) / 1000);
 
-    let timerEl = document.getElementById("izilino-timer");
     if (!timerEl) {
-      timerEl = document.createElement("span");
+      timerEl = document.createElement("div");
       timerEl.id = "izilino-timer";
-      timerEl.style.cssText = "font-weight:bold; margin-inline-start:12px; background:#000; color:#d4af37; padding:2px 8px; border-radius:4px; font-size:0.9em;";
-      banner.appendChild(timerEl);
+      timerEl.style.cssText = "background:#0d0d0d; color:#d4af37; text-align:center; padding:6px 10px; font-size:13px; font-weight:bold; letter-spacing:0.5px; border-bottom:1px solid #d4af37; white-space:nowrap;";
+      topBar.insertAdjacentElement('afterend', timerEl);
     }
-    timerEl.textContent = `⏳ ${d}j ${h}h ${m}m ${s}s`;
+    timerEl.textContent = `⏳ Fin de l'offre dans : ${d}j ${h}h ${m}m ${s}s`;
   }
 
   setInterval(updateCountdown, 1000);
