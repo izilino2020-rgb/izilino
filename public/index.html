@@ -479,5 +479,35 @@ function init(){
 }
 init();
 </script>
+<script>
+(function() {
+  const endDate = new Date("2026-11-29T23:59:59").getTime();
+
+  function updateCountdown() {
+    const now = new Date().getTime();
+    const diff = endDate - now;
+    const banner = document.querySelector('[class*="bandeau"], [class*="marquee"], [class*="banner"], header > div:first-child');
+
+    if (!banner || diff <= 0) return;
+
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+    let timerEl = document.getElementById("izilino-timer");
+    if (!timerEl) {
+      timerEl = document.createElement("span");
+      timerEl.id = "izilino-timer";
+      timerEl.style.cssText = "font-weight:bold; margin-inline-start:12px; background:#000; color:#d4af37; padding:2px 8px; border-radius:4px; font-size:0.9em;";
+      banner.appendChild(timerEl);
+    }
+    timerEl.textContent = `⏳ ${d}j ${h}h ${m}m ${s}s`;
+  }
+
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+})();
+</script>
 </body>
 </html>
