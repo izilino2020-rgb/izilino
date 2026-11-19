@@ -489,7 +489,7 @@ init();
     
     const header = document.querySelector('header');
     const headerPrev = header ? header.previousElementSibling : null;
-    const isBannerActive = headerPrev && headerPrev.textContent.trim().length > 0 && getComputedStyle(headerPrev).display !== 'none';
+    const isBannerActive = headerPrev && headerPrev.offsetHeight > 5 && getComputedStyle(headerPrev).visibility !== 'hidden';
     
     let timerEl = document.getElementById("izilino-timer");
 
@@ -515,6 +515,7 @@ init();
   setInterval(updateCountdown, 1000);
   updateCountdown();
 })();
+
 </script>
 </body>
 </html>
