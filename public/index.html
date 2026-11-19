@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M2788LDF"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
 <title>Izil Ino</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
@@ -373,7 +379,7 @@ function renderEd(){
 function say(t){$("msg").textContent=t}
 function buildDoc(){
  var st=JSON.stringify(SAVED_NEXT).replace(/</g,"\\u003c");
- return'<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<title>'+esc(SAVED_NEXT.name)+'</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">\n<style id="css">'+$("css").textContent+'<\/style>\n</head>\n<body>\n<div id="root"></div>\n<script type="application/json" id="state">'+st+'<\/script>\n<script id="app">'+$("app").textContent+'<\/script>\n</body>\n</html>';
+ return'<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-M2788LDF"><\/script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag(\'js\', new Date());\n<\/script>\n<title>'+esc(SAVED_NEXT.name)+'</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">\n<style id="css">'+$("css").textContent+'<\/style>\n</head>\n<body>\n<div id="root"></div>\n<script type="application/json" id="state">'+st+'<\/script>\n<script id="app">'+$("app").textContent+'<\/script>\n</body>\n</html>';
 }
 function save(){
  if(!artifact){say("Enregistrement indisponible ici : ouvrez la page publiée.");return}
