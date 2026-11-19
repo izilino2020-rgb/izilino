@@ -221,6 +221,47 @@ html{scroll-behavior:smooth}
  .logo img:hover{transform:rotate(-6deg) scale(1.06)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  heroart .hsl {
+  display: flex !important;
+  align-items: center;
+  overflow: hidden !important;
+  background: var(--card, #161616);
+  border: 2px solid var(--gold, #b8934a);
+  border-radius: 20px;
+  direction: ltr !important;
+  position: relative;
+}
+
+.heroart .hsl .hdots {
+  display: none !important;
+}
+
+.izil-img-marquee {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+  animation: tk 18s linear infinite;
+}
+
+.heroart .hsl:hover .izil-img-marquee {
+  animation-play-state: paused;
+}
+
+.izil-img-marquee img {
+  position: static !important;
+  opacity: 1 !important;
+  height: 100% !important;
+  width: auto !important;
+  max-width: none !important;
+  border-radius: 14px;
+  border: 1.5px solid var(--gold, #b8934a);
+  object-fit: cover;
+  flex-shrink: 0;
+}
 </style>
 </head>
 <body>
@@ -567,5 +608,35 @@ init();
   updateCountdown();
 })();
 </script>
+  <script>
+(function () {
+  function makeHeroMarquee() {
+    var hsl = document.querySelector(".heroart .hsl");
+    if (!hsl || hsl.dataset.marqueeReady === "1") return;
+
+    var imgs = Array.from(hsl.querySelectorAll("img"));
+    if (imgs.length === 0) return;
+
+    hsl.dataset.marqueeReady = "1";
+
+    var track = document.createElement("div");
+    track.className = "izil-img-marquee";
+
+    imgs.forEach(function (img) {
+      track.appendChild(img.cloneNode(true));
+    });
+    imgs.forEach(function (img) {
+      track.appendChild(img.cloneNode(true));
+    });
+
+    hsl.innerHTML = "";
+    hsl.appendChild(track);
+  }
+
+  var observer = new MutationObserver(makeHeroMarquee);
+  observer.observe(document.body, { childList: true, subtree: true });
+  setTimeout(makeHeroMarquee, 500);
+})();
+  </script>
 </body>
 </html>
