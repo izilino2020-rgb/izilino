@@ -488,24 +488,22 @@ init();
   }
 
   function injectAdminFields() {
-    var ed = document.getElementById("ed");
-    if (!ed || document.getElementById("izilino-admin-timer")) return;
+    if (document.getElementById("izilino-admin-timer")) return;
 
-    var inputs = ed.querySelectorAll("input[type='text']");
-    var bannerInput = null;
-    for (var i = 0; i < inputs.length; i++) {
-      if (inputs[i].value && inputs[i].value.indexOf("06 03 52 15 80") !== -1) {
-        bannerInput = inputs[i].parentElement;
+    var labels = document.querySelectorAll("label, div, p, span");
+    var targetBox = null;
+    for (var i = 0; i < labels.length; i++) {
+      if (labels[i].textContent && labels[i].textContent.indexOf("Texte du bandeau") !== -1 && labels[i].children.length <= 2) {
+        targetBox = labels[i].closest("div") || labels[i].parentElement;
         break;
       }
     }
-    if (!bannerInput && inputs.length > 2) bannerInput = inputs[2].parentElement;
-    if (!bannerInput) return;
+    if (!targetBox) return;
 
     var data = getTimerData();
     var wrap = document.createElement("div");
     wrap.id = "izilino-admin-timer";
-    wrap.style.cssText = "margin-top:12px; padding:10px; border:1px solid #d4af37; border-radius:8px; background:#faf8f5;";
+    wrap.style.cssText = "margin-top:12px; padding:12px; border:1px solid #d4af37; border-radius:8px; background:#faf8f5;";
     wrap.innerHTML =
       '<div style="font-weight:bold; margin-bottom:8px; color:#111;">Compteur promo (Bandeau)</div>' +
       '<label style="display:block; margin-bottom:8px; font-size:13px;">Texte du compteur' +
@@ -515,7 +513,7 @@ init();
       '<input id="iz-t-date" type="datetime-local" value="' + data.date.slice(0, 16) + '" style="width:100%; margin-top:4px; padding:8px; border:1px solid #ccc; border-radius:6px;">' +
       '</label>';
 
-    bannerInput.insertAdjacentElement("afterend", wrap);
+    targetBox.insertAdjacentElement("afterend", wrap);
 
     var tEl = document.getElementById("iz-t-text");
     var dEl = document.getElementById("iz-t-date");
